@@ -444,7 +444,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="simulated-map" id="simulatedMap">
                     <div class="map-scroll-container">
                         <!-- Route SVG overlay -->
-                        <svg class="map-route-svg">
+                        <svg class="map-route-svg" viewBox="0 0 450 450">
                             <path d="" stroke="#00f0ff" stroke-width="4" stroke-dasharray="8,6" fill="none" id="mapRoutePath"></path>
                         </svg>
 
@@ -678,11 +678,12 @@ document.addEventListener('DOMContentLoaded', () => {
             let startX, startY;
             let scrollLeft, scrollTop;
 
+            // Mouse Events
             simulatedMap.addEventListener('mousedown', (e) => {
                 isDown = true;
                 simulatedMap.style.cursor = 'grabbing';
-                startX = e.pageX - simulatedMap.offsetLeft;
-                startY = e.pageY - simulatedMap.offsetTop;
+                startX = e.clientX;
+                startY = e.clientY;
                 scrollLeft = simulatedMap.scrollLeft;
                 scrollTop = simulatedMap.scrollTop;
             });
@@ -700,13 +701,32 @@ document.addEventListener('DOMContentLoaded', () => {
             simulatedMap.addEventListener('mousemove', (e) => {
                 if (!isDown) return;
                 e.preventDefault();
-                const x = e.pageX - simulatedMap.offsetLeft;
-                const y = e.pageY - simulatedMap.offsetTop;
-                const walkX = (x - startX) * 1.5;
-                const walkY = (y - startY) * 1.5;
-                simulatedMap.scrollLeft = scrollLeft - walkX;
-                simulatedMap.scrollTop = scrollTop - walkY;
+                const deltaX = e.clientX - startX;
+                const deltaY = e.clientY - startY;
+                simulatedMap.scrollLeft = scrollLeft - deltaX;
+                simulatedMap.scrollTop = scrollTop - deltaY;
             });
+
+            // Touch Events for Mobile
+            simulatedMap.addEventListener('touchstart', (e) => {
+                isDown = true;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                scrollLeft = simulatedMap.scrollLeft;
+                scrollTop = simulatedMap.scrollTop;
+            }, { passive: true });
+
+            simulatedMap.addEventListener('touchend', () => {
+                isDown = false;
+            });
+
+            simulatedMap.addEventListener('touchmove', (e) => {
+                if (!isDown) return;
+                const deltaX = e.touches[0].clientX - startX;
+                const deltaY = e.touches[0].clientY - startY;
+                simulatedMap.scrollLeft = scrollLeft - deltaX;
+                simulatedMap.scrollTop = scrollTop - deltaY;
+            }, { passive: true });
         }
 
         const drawRoute = (toKey) => {
