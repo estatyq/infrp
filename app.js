@@ -2,7 +2,7 @@
    Infinity RolePlay Client-Side Scripts - Elite Masterpiece Edition
    ========================================================================== */
 
-document.addEventListener('DOMContentLoaded', () => {
+const initApp = () => {
 
     /* ==========================================
        1. Custom Luxury Cursor Engine
@@ -15,19 +15,56 @@ document.addEventListener('DOMContentLoaded', () => {
             cursor.style.opacity = '1';
             cursorDot.style.opacity = '1';
 
+            let mouseX = window.innerWidth / 2;
+            let mouseY = window.innerHeight / 2;
+            let cursorX = mouseX;
+            let cursorY = mouseY;
+
             document.addEventListener('mousemove', (e) => {
-                cursor.style.left = `${e.clientX}px`;
-                cursor.style.top = `${e.clientY}px`;
+                mouseX = e.clientX;
+                mouseY = e.clientY;
                 
-                cursorDot.style.left = `${e.clientX}px`;
-                cursorDot.style.top = `${e.clientY}px`;
+                cursorDot.style.left = `${mouseX}px`;
+                cursorDot.style.top = `${mouseY}px`;
             });
 
-            const interactables = document.querySelectorAll('button, a, .char-card, .quest-side, .ip-copy-btn, .faq-trigger, .launcher-tab-btn, .app-icon-item, .iphone-home-btn, .phone-feature-card');
-            interactables.forEach(item => {
-                item.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
-                item.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
-            });
+            const renderCursor = () => {
+                const lerpFactor = 0.16;
+                cursorX += (mouseX - cursorX) * lerpFactor;
+                cursorY += (mouseY - cursorY) * lerpFactor;
+
+                cursor.style.left = `${cursorX}px`;
+                cursor.style.top = `${cursorY}px`;
+
+                requestAnimationFrame(renderCursor);
+            };
+            renderCursor();
+
+            const bindInteractables = () => {
+                const interactables = document.querySelectorAll('button, a, .char-card, .quest-side, .ip-copy-btn, .faq-trigger, .launcher-tab-btn, .app-icon-item, .iphone-home-btn, .phone-feature-card, input, select, textarea');
+                interactables.forEach(item => {
+                    // Prevent duplicate listeners
+                    item.removeEventListener('mouseenter', addHoverClass);
+                    item.removeEventListener('mouseleave', removeHoverClass);
+                    item.addEventListener('mouseenter', addHoverClass);
+                    item.addEventListener('mouseleave', removeHoverClass);
+                });
+            };
+
+            function addHoverClass() {
+                cursor.classList.add('hovered');
+            }
+            function removeHoverClass() {
+                cursor.classList.remove('hovered');
+            }
+
+            bindInteractables();
+            
+            const observer = new MutationObserver(bindInteractables);
+            const iphoneScreen = document.querySelector('.iphone-screen');
+            if (iphoneScreen) {
+                observer.observe(iphoneScreen, { childList: true, subtree: true });
+            }
         }
     }
 
@@ -1186,23 +1223,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const trigger = item.querySelector('.faq-trigger');
         const panel = item.querySelector('.faq-panel');
         
-        trigger.addEventListener('click', () => {
-            const isActive = item.classList.contains('active');
-            
-            faqItems.forEach(i => {
-                i.classList.remove('active');
-                i.querySelector('.faq-panel').style.maxHeight = null;
-                const icon = i.querySelector('.faq-icon-box i');
-                if (icon) icon.className = 'fa-solid fa-plus';
+        if (trigger) {
+            trigger.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                
+                faqItems.forEach(i => {
+                    i.classList.remove('active');
+                    const p = i.querySelector('.faq-panel');
+                    if (p) p.style.maxHeight = null;
+                    const icon = i.querySelector('.faq-icon-box i');
+                    if (icon) icon.className = 'fa-solid fa-plus';
+                });
+                
+                if (!isActive) {
+                    item.classList.add('active');
+                    if (panel) panel.style.maxHeight = panel.scrollHeight + 'px';
+                    const icon = trigger.querySelector('.faq-icon-box i');
+                    if (icon) icon.className = 'fa-solid fa-minus';
+                }
             });
-            
-            if (!isActive) {
-                item.classList.add('active');
-                panel.style.maxHeight = panel.scrollHeight + 'px';
-                const icon = trigger.querySelector('.faq-icon-box i');
-                if (icon) icon.className = 'fa-solid fa-minus';
-            }
-        });
+        }
     });
 
 
@@ -1379,4 +1419,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-});
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+} else {
+    initApp();
+}
