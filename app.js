@@ -273,6 +273,24 @@ const initApp = () => {
             card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
         });
 
+        // Preload faction backgrounds for instant hover loading
+        const bgUrls = [
+            '/assets/images/bg_cop.png',
+            '/assets/images/bg_criminal.png',
+            '/assets/images/bg_leader.png',
+            '/assets/images/bg_doctor.png',
+            '/assets/images/bg_soldier.png',
+            '/assets/images/bg_worker.png'
+        ];
+        bgUrls.forEach(url => {
+            const img = new Image();
+            img.src = url;
+        });
+
+        const layerA = document.getElementById('heroThemeLayerA');
+        const layerB = document.getElementById('heroThemeLayerB');
+        let currentLayer = 'A';
+
         card.addEventListener('mouseenter', () => {
             const roleName = card.querySelector('.char-name').innerText;
             const descText = card.getAttribute('data-desc');
@@ -303,16 +321,22 @@ const initApp = () => {
 
             const color = glowColors[role] || 'rgba(255, 255, 255, 0.08)';
             const bgUrl = roleBackgrounds[role];
-            const themeOverlay = document.getElementById('heroThemeOverlay');
-            if (themeOverlay) {
+            
+            if (layerA && layerB) {
+                const targetLayer = currentLayer === 'A' ? layerB : layerA;
+                const activeLayer = currentLayer === 'A' ? layerA : layerB;
+
                 if (bgUrl) {
-                    themeOverlay.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, rgba(10, 10, 12, 0.85) 80%), url('${bgUrl}')`;
-                    themeOverlay.style.backgroundSize = 'cover';
-                    themeOverlay.style.backgroundPosition = 'center';
+                    targetLayer.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, rgba(10, 10, 12, 0.85) 80%), url('${bgUrl}')`;
                 } else {
-                    themeOverlay.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, transparent 70%)`;
+                    targetLayer.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, transparent 70%)`;
                 }
-                themeOverlay.classList.add('active');
+
+                targetLayer.classList.add('active');
+                activeLayer.classList.remove('active');
+
+                // Toggle active layer
+                currentLayer = currentLayer === 'A' ? 'B' : 'A';
             }
         });
 
@@ -324,9 +348,11 @@ const initApp = () => {
     const charactersGridElement = document.getElementById('charactersGrid');
     if (charactersGridElement) {
         charactersGridElement.addEventListener('mouseleave', () => {
-            const themeOverlay = document.getElementById('heroThemeOverlay');
-            if (themeOverlay) {
-                themeOverlay.classList.remove('active');
+            const layerA = document.getElementById('heroThemeLayerA');
+            const layerB = document.getElementById('heroThemeLayerB');
+            if (layerA && layerB) {
+                layerA.classList.remove('active');
+                layerB.classList.remove('active');
             }
             const charPreviewPanelElement = document.getElementById('charPreviewPanel');
             if (charPreviewPanelElement) {
@@ -1110,19 +1136,23 @@ const initApp = () => {
             
             const stepNum = card.getAttribute('data-step');
             if (stepNum === '1') {
-                launcherStatusText.innerText = 'Ожидание установки GTA San Andreas...';
-                launcherProgressPercent.innerText = '0%';
-                launcherProgressFill.style.width = '0%';
-                launcherPlayBtn.innerText = 'СКАЧАТЬ GTA';
-                launcherPlayBtn.style.background = '#00f0ff';
-                launcherPlayBtn.style.boxShadow = '0 5px 15px rgba(0, 240, 255, 0.35)';
+                if (launcherStatusText) launcherStatusText.innerText = 'Ожидание установки GTA San Andreas...';
+                if (launcherProgressPercent) launcherProgressPercent.innerText = '0%';
+                if (launcherProgressFill) launcherProgressFill.style.width = '0%';
+                if (launcherPlayBtn) {
+                    launcherPlayBtn.innerText = 'СКАЧАТЬ GTA';
+                    launcherPlayBtn.style.background = '#00f0ff';
+                    launcherPlayBtn.style.boxShadow = '0 5px 15px rgba(0, 240, 255, 0.35)';
+                }
             } else {
-                launcherStatusText.innerText = 'Все файлы обновлены';
-                launcherProgressPercent.innerText = '100%';
-                launcherProgressFill.style.width = '100%';
-                launcherPlayBtn.innerText = 'ИГРАТЬ';
-                launcherPlayBtn.style.background = '#00ff66';
-                launcherPlayBtn.style.boxShadow = '0 5px 15px rgba(0, 230, 118, 0.35)';
+                if (launcherStatusText) launcherStatusText.innerText = 'Все файлы обновлены';
+                if (launcherProgressPercent) launcherProgressPercent.innerText = '100%';
+                if (launcherProgressFill) launcherProgressFill.style.width = '100%';
+                if (launcherPlayBtn) {
+                    launcherPlayBtn.innerText = 'ИГРАТЬ';
+                    launcherPlayBtn.style.background = '#00ff66';
+                    launcherPlayBtn.style.boxShadow = '0 5px 15px rgba(0, 230, 118, 0.35)';
+                }
             }
         });
     });
@@ -1327,11 +1357,11 @@ const initApp = () => {
 
     // Body Color options
     const colorFilters = {
-        chrome: 'none',
-        red: 'hue-rotate(320deg) saturate(1.8) brightness(0.9)',
-        blue: 'hue-rotate(180deg) saturate(1.8) brightness(1)',
-        purple: 'hue-rotate(250deg) saturate(2) brightness(0.95)',
-        gold: 'hue-rotate(40deg) saturate(2) brightness(1.1)'
+        chrome: 'grayscale(1) brightness(1.6) contrast(1.15)',
+        red: 'hue-rotate(110deg) saturate(1.8)',
+        blue: 'hue-rotate(-40deg) saturate(1.8)',
+        purple: 'hue-rotate(40deg) saturate(1.8)',
+        gold: 'hue-rotate(180deg) saturate(1.5) brightness(1.2)'
     };
 
     colorDots.forEach(dot => {
@@ -1396,11 +1426,35 @@ const initApp = () => {
     // Functional Newsletter Subscription
     const subscribeForm = document.getElementById('subscribeForm');
     if (subscribeForm) {
+        // Disable default browser tooltips so our premium shake-error animation handles it
+        subscribeForm.setAttribute('novalidate', 'true');
+        
         subscribeForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const input = subscribeForm.querySelector('.sub-input');
             const button = subscribeForm.querySelector('.btn-sub');
             const email = input.value.trim();
+
+            // Premium custom validation
+            if (!email || !email.includes('@') || email.length < 5) {
+                if (input) {
+                    input.classList.remove('shake-error');
+                    void input.offsetWidth; // Trigger reflow to restart CSS animation
+                    input.classList.add('shake-error');
+                    
+                    // Shake cursor too for extra luxury tactile feedback!
+                    const cursor = document.getElementById('customCursor');
+                    if (cursor) {
+                        cursor.classList.add('shake-error');
+                        setTimeout(() => cursor.classList.remove('shake-error'), 500);
+                    }
+                    
+                    setTimeout(() => {
+                        input.classList.remove('shake-error');
+                    }, 500);
+                }
+                return;
+            }
 
             if (email) {
                 input.disabled = true;
@@ -1412,9 +1466,11 @@ const initApp = () => {
                 
                 const policy = subscribeForm.querySelector('.sub-policy');
                 if (policy) {
-                    policy.innerHTML = `Спасибо! Мы отправили письмо подтверждения на адрес <strong>${email}</strong>.`;
+                    policy.innerHTML = `Спасибо! Письмо подтверждения успешно отправлено на <strong>${email}</strong>.`;
                     policy.style.color = '#00ff66';
                     policy.style.fontWeight = '600';
+                    policy.style.fontSize = '0.9rem';
+                    policy.style.textShadow = '0 0 10px rgba(0, 255, 102, 0.2)';
                 }
             }
         });
