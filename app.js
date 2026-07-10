@@ -245,20 +245,36 @@ document.addEventListener('DOMContentLoaded', () => {
             previewDesc.innerText = descText;
             charPreviewPanel.classList.add('active');
 
-            // Apply role thematic background glow colors
+            // Apply role thematic background images and glow colors
+            const roleBackgrounds = {
+                cop: '/assets/images/bg_cop.png',
+                criminal: '/assets/images/bg_criminal.png',
+                leader: '/assets/images/bg_leader.png',
+                doctor: '/assets/images/bg_doctor.png',
+                soldier: '/assets/images/bg_soldier.png',
+                worker: '/assets/images/bg_worker.png'
+            };
+
             const glowColors = {
-                cop: 'rgba(0, 240, 255, 0.16)',
-                criminal: 'rgba(0, 255, 102, 0.16)',
-                leader: 'rgba(157, 49, 252, 0.16)',
-                doctor: 'rgba(255, 42, 95, 0.16)',
-                soldier: 'rgba(255, 223, 0, 0.16)',
-                worker: 'rgba(255, 119, 0, 0.16)'
+                cop: 'rgba(0, 240, 255, 0.22)',
+                criminal: 'rgba(0, 255, 102, 0.22)',
+                leader: 'rgba(157, 49, 252, 0.22)',
+                doctor: 'rgba(255, 42, 95, 0.22)',
+                soldier: 'rgba(255, 223, 0, 0.22)',
+                worker: 'rgba(255, 119, 0, 0.22)'
             };
 
             const color = glowColors[role] || 'rgba(255, 255, 255, 0.08)';
+            const bgUrl = roleBackgrounds[role];
             const themeOverlay = document.getElementById('heroThemeOverlay');
             if (themeOverlay) {
-                themeOverlay.style.background = `radial-gradient(circle at 75% 50%, ${color} 0%, transparent 70%)`;
+                if (bgUrl) {
+                    themeOverlay.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, rgba(10, 10, 12, 0.85) 80%), url('${bgUrl}')`;
+                    themeOverlay.style.backgroundSize = 'cover';
+                    themeOverlay.style.backgroundPosition = 'center';
+                } else {
+                    themeOverlay.style.backgroundImage = `radial-gradient(circle at 75% 50%, ${color} 0%, transparent 70%)`;
+                }
                 themeOverlay.classList.add('active');
             }
         });
@@ -335,88 +351,502 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const appScreens = {
         bank: `
-            <div class="phone-app-screen">
+            <div class="phone-app-screen bank-app">
                 <div class="app-header">
                     <button class="app-back-btn" id="appBackBtn"><i class="fa-solid fa-chevron-left"></i> Назад</button>
                     <h5>Mazebank</h5>
                 </div>
-                <div class="bank-balance-box">
-                    <div class="balance-lbl">Ваш Баланс</div>
-                    <div class="balance-val">$1,452,830</div>
+                <div class="bank-app-body">
+                    <div class="bank-balance-box">
+                        <div class="balance-lbl">Ваш Баланс</div>
+                        <div class="balance-val" id="bankBalanceVal">$1,452,830</div>
+                    </div>
+                    
+                    <div class="bank-actions">
+                        <button class="btn-bank-transfer" id="btnOpenTransfer"><i class="fa-solid fa-money-bill-transfer"></i> Перевод средств</button>
+                    </div>
+
+                    <div class="bank-history-title">История транзакций</div>
+                    <div class="bank-list" id="bankTransactionsList">
+                        <div class="bank-item">
+                            <span class="bank-item-name">Зарплата EMS</span>
+                            <span class="bank-item-amount plus">+$12,500</span>
+                        </div>
+                        <div class="bank-item">
+                            <span class="bank-item-name">Покупка бензина</span>
+                            <span class="bank-item-amount minus">-$450</span>
+                        </div>
+                        <div class="bank-item">
+                            <span class="bank-item-name">Аренда авто</span>
+                            <span class="bank-item-amount minus">-$2,000</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="bank-history-title">История транзакций</div>
-                <div class="bank-list">
-                    <div class="bank-item">
-                        <span class="bank-item-name">Зарплата EMS</span>
-                        <span class="bank-item-amount plus">+$12,500</span>
+
+                <!-- Animated Transfer Form Overlay -->
+                <div class="bank-transfer-overlay" id="bankTransferOverlay" style="display: none; transform: translateY(100%);">
+                    <div class="transfer-overlay-header">
+                        <h6>Новый перевод</h6>
+                        <button class="btn-close-transfer" id="btnCloseTransfer">&times;</button>
                     </div>
-                    <div class="bank-item">
-                        <span class="bank-item-name">Покупка бензина</span>
-                        <span class="bank-item-amount minus">-$450</span>
-                    </div>
-                    <div class="bank-item">
-                        <span class="bank-item-name">Аренда авто</span>
-                        <span class="bank-item-amount minus">-$2,000</span>
+                    <div class="transfer-form">
+                        <div class="phone-input-group">
+                            <label>Номер карты получателя:</label>
+                            <input type="number" placeholder="452830" id="transferCardInput">
+                        </div>
+                        <div class="phone-input-group">
+                            <label>Сумма перевода ($):</label>
+                            <input type="number" placeholder="1000" id="transferAmountInput">
+                        </div>
+                        <button class="btn-phone-submit" id="btnSendTransfer">Отправить перевод</button>
                     </div>
                 </div>
             </div>
         `,
         cars: `
-            <div class="phone-app-screen">
+            <div class="phone-app-screen garage-app">
                 <div class="app-header">
                     <button class="app-back-btn" id="appBackBtn"><i class="fa-solid fa-chevron-left"></i> Назад</button>
                     <h5>Мой Гараж</h5>
                 </div>
                 <div class="car-list">
-                    <div class="car-item-card">
+                    <div class="car-item-card" id="carInfernus">
                         <div class="car-item-info">
                             <span class="car-item-name">Infernus HD</span>
                             <span class="car-item-plate">INF-888-SA</span>
+                            <span class="car-status text-green" id="infernusStatus">На улице</span>
                         </div>
-                        <button class="btn-car-gps">GPS</button>
+                        <div class="car-actions">
+                            <button class="btn-car-gps" data-car="infernus"><i class="fa-solid fa-map-location-dot"></i> GPS</button>
+                            <button class="btn-car-tow" data-car="infernus"><i class="fa-solid fa-truck-ramp-box"></i> Эвакуировать</button>
+                        </div>
                     </div>
-                    <div class="car-item-card">
+                    <div class="car-item-card" id="carBlade">
                         <div class="car-item-info">
                             <span class="car-item-name">Lowrider Blade</span>
                             <span class="car-item-plate">GANG-ST-SA</span>
+                            <span class="car-status text-green" id="bladeStatus">На улице</span>
                         </div>
-                        <button class="btn-car-gps">GPS</button>
+                        <div class="car-actions">
+                            <button class="btn-car-gps" data-car="blade"><i class="fa-solid fa-map-location-dot"></i> GPS</button>
+                            <button class="btn-car-tow" data-car="blade"><i class="fa-solid fa-truck-ramp-box"></i> Эвакуировать</button>
+                        </div>
                     </div>
                 </div>
             </div>
         `,
         map: `
-            <div class="phone-app-screen">
+            <div class="phone-app-screen map-app">
                 <div class="app-header">
                     <button class="app-back-btn" id="appBackBtn"><i class="fa-solid fa-chevron-left"></i> Назад</button>
-                    <h5>GPS Карта</h5>
+                    <h5>GPS Навигатор</h5>
                 </div>
-                <div class="simulated-map">
-                    <div class="map-line-draw"></div>
-                    <div class="map-point point-gps" title="Вы здесь"></div>
-                    <div class="map-point point-home" title="Ваш дом"></div>
-                    <div class="map-point point-job" title="Работа"></div>
+                <div class="simulated-map" id="simulatedMap">
+                    <div class="map-scroll-container">
+                        <!-- Route SVG overlay -->
+                        <svg class="map-route-svg">
+                            <path d="" stroke="#00f0ff" stroke-width="4" stroke-dasharray="8,6" fill="none" id="mapRoutePath"></path>
+                        </svg>
+
+                        <!-- Markers -->
+                        <div class="map-point point-you" style="left: 220px; top: 220px;" title="Вы здесь"></div>
+                        <div class="map-point point-home" style="left: 120px; top: 150px;" title="Ваш дом"></div>
+                        <div class="map-point point-job" style="left: 340px; top: 310px;" title="Работа"></div>
+                        <div class="map-point point-car point-infernus" style="left: 90px; top: 340px; display: none;" title="Infernus HD"></div>
+                        <div class="map-point point-car point-blade" style="left: 300px; top: 120px; display: none;" title="Lowrider Blade"></div>
+                    </div>
                 </div>
-                <div class="map-legend">
-                    <span class="text-primary"><i class="fa-solid fa-circle"></i> Вы</span>
-                    <span class="text-green"><i class="fa-solid fa-circle"></i> Дом</span>
-                    <span class="text-yellow"><i class="fa-solid fa-circle"></i> Работа</span>
+                
+                <!-- GPS Notification Banner overlay -->
+                <div class="gps-route-overlay" id="gpsRouteOverlay" style="display: none; opacity: 0;">
+                    Маршрут построен
+                </div>
+
+                <div class="map-navigation-panel">
+                    <button class="btn-nav-target" data-target="home"><i class="fa-solid fa-house"></i> Дом</button>
+                    <button class="btn-nav-target" data-target="job"><i class="fa-solid fa-briefcase"></i> Работа</button>
+                    <button class="btn-nav-target" id="btnNavClear"><i class="fa-solid fa-trash-can"></i> Сброс</button>
                 </div>
             </div>
         `,
         chat: `
-            <div class="phone-app-screen">
+            <div class="phone-app-screen chat-app">
                 <div class="app-header">
                     <button class="app-back-btn" id="appBackBtn"><i class="fa-solid fa-chevron-left"></i> Назад</button>
-                    <h5>Диалоги</h5>
+                    <h5>Сладкий (Grove)</h5>
                 </div>
-                <div class="chat-bubbles-container">
-                    <div class="bubble incoming">Привет! Приезжай к респе Grove Street, у нас терра через 10 минут!</div>
-                    <div class="bubble outgoing">Ок, вылетаю с базы LSPD на вертолете. Ждите!</div>
-                    <div class="bubble incoming">Захвати броники со склада, если сможешь)</div>
+                <div class="chat-app-body">
+                    <div class="chat-bubbles-container" id="chatBubblesContainer">
+                        <div class="bubble incoming">Привет! Приезжай к респе Grove Street, у нас терра через 10 минут!</div>
+                        <div class="bubble outgoing">Ок, вылетаю с базы LSPD на вертолете. Ждите!</div>
+                        <div class="bubble incoming">Захвати броники со склада, если сможешь)</div>
+                    </div>
+                    <div class="chat-input-row">
+                        <input type="text" placeholder="Сообщение..." id="chatInput">
+                        <button id="btnSendChat"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
                 </div>
             </div>
         `
+    };
+
+    // Persistent Phone States
+    let phoneState = {
+        bankBalance: 1452830,
+        transactions: [
+            { name: 'Зарплата EMS', amount: 12500, plus: true },
+            { name: 'Покупка бензина', amount: 450, plus: false },
+            { name: 'Аренда авто', amount: 2000, plus: false }
+        ],
+        cars: {
+            infernus: { name: 'Infernus HD', plate: 'INF-888-SA', status: 'На улице', isTowed: false },
+            blade: { name: 'Lowrider Blade', plate: 'GANG-ST-SA', status: 'На улице', isTowed: false }
+        },
+        chatHistory: [
+            { text: 'Привет! Приезжай к респе Grove Street, у нас терра через 10 минут!', type: 'incoming' },
+            { text: 'Ок, вылетаю с базы LSPD на вертолете. Ждите!', type: 'outgoing' },
+            { text: 'Захвати броники со склада, если сможешь)', type: 'incoming' }
+        ],
+        activeGpsTarget: null
+    };
+
+    const initBankApp = () => {
+        const balanceVal = document.getElementById('bankBalanceVal');
+        const transactionsList = document.getElementById('bankTransactionsList');
+        const btnOpenTransfer = document.getElementById('btnOpenTransfer');
+        const btnCloseTransfer = document.getElementById('btnCloseTransfer');
+        const bankTransferOverlay = document.getElementById('bankTransferOverlay');
+        const btnSendTransfer = document.getElementById('btnSendTransfer');
+        const transferCardInput = document.getElementById('transferCardInput');
+        const transferAmountInput = document.getElementById('transferAmountInput');
+
+        if (balanceVal) balanceVal.innerText = `$${phoneState.bankBalance.toLocaleString()}`;
+        if (transactionsList) {
+            transactionsList.innerHTML = phoneState.transactions.map(t => `
+                <div class="bank-item">
+                    <span class="bank-item-name">${t.name}</span>
+                    <span class="bank-item-amount ${t.plus ? 'plus' : 'minus'}">${t.plus ? '+' : '-'}$${t.amount.toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        if (btnOpenTransfer && bankTransferOverlay) {
+            btnOpenTransfer.addEventListener('click', () => {
+                bankTransferOverlay.style.display = 'block';
+                setTimeout(() => {
+                    bankTransferOverlay.style.transform = 'translateY(0)';
+                }, 10);
+            });
+        }
+        if (btnCloseTransfer && bankTransferOverlay) {
+            btnCloseTransfer.addEventListener('click', () => {
+                bankTransferOverlay.style.transform = 'translateY(100%)';
+                setTimeout(() => {
+                    bankTransferOverlay.style.display = 'none';
+                }, 350);
+            });
+        }
+
+        if (btnSendTransfer) {
+            btnSendTransfer.addEventListener('click', () => {
+                const card = transferCardInput ? transferCardInput.value.trim() : '';
+                const amount = transferAmountInput ? parseInt(transferAmountInput.value) : 0;
+
+                if (!card || card.length < 4) {
+                    alert('Введите номер карты получателя (мин. 4 цифры)!');
+                    return;
+                }
+                if (isNaN(amount) || amount <= 0) {
+                    alert('Укажите корректную сумму перевода!');
+                    return;
+                }
+                if (amount > phoneState.bankBalance) {
+                    alert('Недостаточно средств на балансе!');
+                    return;
+                }
+
+                phoneState.bankBalance -= amount;
+                phoneState.transactions.unshift({ name: `Перевод на карту ${card}`, amount: amount, plus: false });
+
+                if (balanceVal) {
+                    let currentDisplay = phoneState.bankBalance + amount;
+                    const step = Math.ceil(amount / 20);
+                    const animInterval = setInterval(() => {
+                        currentDisplay -= step;
+                        if (currentDisplay <= phoneState.bankBalance) {
+                            currentDisplay = phoneState.bankBalance;
+                            clearInterval(animInterval);
+                        }
+                        balanceVal.innerText = `$${currentDisplay.toLocaleString()}`;
+                    }, 20);
+                }
+
+                if (transactionsList) {
+                    const newItem = document.createElement('div');
+                    newItem.className = 'bank-item';
+                    newItem.innerHTML = `
+                        <span class="bank-item-name">Перевод на карту ${card}</span>
+                        <span class="bank-item-amount minus">-$$${amount.toLocaleString()}</span>
+                    `;
+                    transactionsList.insertBefore(newItem, transactionsList.firstChild);
+                }
+
+                if (bankTransferOverlay) {
+                    bankTransferOverlay.style.transform = 'translateY(100%)';
+                    setTimeout(() => {
+                        bankTransferOverlay.style.display = 'none';
+                    }, 350);
+                }
+            });
+        }
+    };
+
+    const initCarsApp = () => {
+        const btnCarGps = document.querySelectorAll('.btn-car-gps');
+        const btnCarTow = document.querySelectorAll('.btn-car-tow');
+
+        Object.keys(phoneState.cars).forEach(key => {
+            const car = phoneState.cars[key];
+            const statusEl = document.getElementById(`${key}Status`);
+            if (statusEl) {
+                statusEl.innerText = car.status;
+                if (car.isTowed) {
+                    statusEl.className = 'car-status text-yellow';
+                } else {
+                    statusEl.className = 'car-status text-green';
+                }
+            }
+        });
+
+        btnCarGps.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const carKey = btn.getAttribute('data-car');
+                phoneState.activeGpsTarget = carKey;
+                openApp('map');
+            });
+        });
+
+        btnCarTow.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const carKey = btn.getAttribute('data-car');
+                const car = phoneState.cars[carKey];
+                const statusEl = document.getElementById(`${carKey}Status`);
+
+                if (car.isTowed) {
+                    alert('Автомобиль уже находится на парковке!');
+                    return;
+                }
+
+                btn.style.pointerEvents = 'none';
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Буксировка...';
+
+                setTimeout(() => {
+                    car.status = 'На парковке';
+                    car.isTowed = true;
+                    if (statusEl) {
+                        statusEl.innerText = 'На парковке';
+                        statusEl.className = 'car-status text-yellow';
+                    }
+                    btn.style.pointerEvents = 'all';
+                    btn.innerHTML = '<i class="fa-solid fa-truck-ramp-box"></i> Эвакуировать';
+                    alert(`${car.name} успешно отбуксирован на парковку!`);
+                }, 1500);
+            });
+        });
+    };
+
+    const initMapApp = () => {
+        const simulatedMap = document.getElementById('simulatedMap');
+        const mapRoutePath = document.getElementById('mapRoutePath');
+        const gpsRouteOverlay = document.getElementById('gpsRouteOverlay');
+        const btnNavTargets = document.querySelectorAll('.btn-nav-target');
+        const btnNavClear = document.getElementById('btnNavClear');
+
+        const mapPoints = {
+            you: { x: 220, y: 220 },
+            home: { x: 120, y: 150 },
+            job: { x: 340, y: 310 },
+            infernus: { x: 90, y: 340 },
+            blade: { x: 300, y: 120 }
+        };
+
+        if (simulatedMap) {
+            simulatedMap.scrollLeft = 220 - simulatedMap.clientWidth / 2;
+            simulatedMap.scrollTop = 220 - simulatedMap.clientHeight / 2;
+            
+            let isDown = false;
+            let startX, startY;
+            let scrollLeft, scrollTop;
+
+            simulatedMap.addEventListener('mousedown', (e) => {
+                isDown = true;
+                simulatedMap.style.cursor = 'grabbing';
+                startX = e.pageX - simulatedMap.offsetLeft;
+                startY = e.pageY - simulatedMap.offsetTop;
+                scrollLeft = simulatedMap.scrollLeft;
+                scrollTop = simulatedMap.scrollTop;
+            });
+
+            simulatedMap.addEventListener('mouseleave', () => {
+                isDown = false;
+                simulatedMap.style.cursor = 'grab';
+            });
+
+            simulatedMap.addEventListener('mouseup', () => {
+                isDown = false;
+                simulatedMap.style.cursor = 'grab';
+            });
+
+            simulatedMap.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - simulatedMap.offsetLeft;
+                const y = e.pageY - simulatedMap.offsetTop;
+                const walkX = (x - startX) * 1.5;
+                const walkY = (y - startY) * 1.5;
+                simulatedMap.scrollLeft = scrollLeft - walkX;
+                simulatedMap.scrollTop = scrollTop - walkY;
+            });
+        }
+
+        const drawRoute = (toKey) => {
+            const start = mapPoints.you;
+            const end = mapPoints[toKey];
+            if (!start || !end) return;
+
+            if (toKey === 'infernus') {
+                const inf = document.querySelector('.point-infernus');
+                if (inf) inf.style.display = 'block';
+            }
+            if (toKey === 'blade') {
+                const bld = document.querySelector('.point-blade');
+                if (bld) bld.style.display = 'block';
+            }
+
+            if (mapRoutePath) {
+                const midX = start.x;
+                const midY = end.y;
+                mapRoutePath.setAttribute('d', `M ${start.x} ${start.y} L ${midX} ${midY} L ${end.x} ${end.y}`);
+            }
+
+            if (simulatedMap) {
+                setTimeout(() => {
+                    simulatedMap.scrollTo({
+                        left: end.x - simulatedMap.clientWidth / 2,
+                        top: end.y - simulatedMap.clientHeight / 2,
+                        behavior: 'smooth'
+                    });
+                }, 100);
+            }
+
+            if (gpsRouteOverlay) {
+                gpsRouteOverlay.style.display = 'block';
+                const dist = Math.round(Math.hypot(end.x - start.x, end.y - start.y) * 2.2);
+                gpsRouteOverlay.innerHTML = `<i class="fa-solid fa-location-arrow"></i> Маршрут построен (${dist}м)`;
+                setTimeout(() => {
+                    gpsRouteOverlay.style.opacity = '1';
+                }, 10);
+            }
+
+            btnNavTargets.forEach(btn => {
+                if (btn.getAttribute('data-target') === toKey) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        };
+
+        const clearRoute = () => {
+            if (mapRoutePath) mapRoutePath.setAttribute('d', '');
+            if (gpsRouteOverlay) {
+                gpsRouteOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    gpsRouteOverlay.style.display = 'none';
+                }, 300);
+            }
+            document.querySelectorAll('.point-car').forEach(el => el.style.display = 'none');
+            btnNavTargets.forEach(btn => btn.classList.remove('active'));
+            phoneState.activeGpsTarget = null;
+        };
+
+        btnNavTargets.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.getAttribute('data-target');
+                phoneState.activeGpsTarget = target;
+                drawRoute(target);
+            });
+        });
+
+        if (btnNavClear) {
+            btnNavClear.addEventListener('click', clearRoute);
+        }
+
+        if (phoneState.activeGpsTarget) {
+            drawRoute(phoneState.activeGpsTarget);
+        }
+    };
+
+    const initChatApp = () => {
+        const chatBubblesContainer = document.getElementById('chatBubblesContainer');
+        const chatInput = document.getElementById('chatInput');
+        const btnSendChat = document.getElementById('btnSendChat');
+
+        const renderChat = () => {
+            if (chatBubblesContainer) {
+                chatBubblesContainer.innerHTML = phoneState.chatHistory.map(m => `
+                    <div class="bubble ${m.type}">${m.text}</div>
+                `).join('');
+                chatBubblesContainer.scrollTop = chatBubblesContainer.scrollHeight;
+            }
+        };
+
+        renderChat();
+
+        const sendMessage = () => {
+            const text = chatInput ? chatInput.value.trim() : '';
+            if (!text) return;
+
+            phoneState.chatHistory.push({ text: text, type: 'outgoing' });
+            if (chatInput) chatInput.value = '';
+            renderChat();
+
+            setTimeout(() => {
+                let reply = 'Grove Street 4 Life! ✊';
+                const lowerText = text.toLowerCase();
+
+                if (lowerText.includes('привет') || lowerText.includes('ку') || lowerText.includes('здаров')) {
+                    reply = 'Здорово! Как сам? Го заедем на СТО глянуть кастомный тюнинг?';
+                } else if (lowerText.includes('где') || lowerText.includes('куда') || lowerText.includes('ты')) {
+                    reply = 'Я сейчас около респы, жду пацанов. Погнали с нами!';
+                } else if (lowerText.includes('почему') || lowerText.includes('зачем')) {
+                    reply = 'У нас нет выбора, бро, бизнес сам себя не защитит!';
+                } else {
+                    const replies = [
+                        'Эй, я на задании, давай спишемся через пару минут!',
+                        'Захвати броники со склада, если будешь мимо проезжать.',
+                        'Глянь навигатор в телефоне, я отметил точку сбора.',
+                        'Ты лучший, бро! На связи.'
+                    ];
+                    reply = replies[Math.floor(Math.random() * replies.length)];
+                }
+
+                phoneState.chatHistory.push({ text: reply, type: 'incoming' });
+                renderChat();
+            }, 1200);
+        };
+
+        if (btnSendChat) {
+            btnSendChat.addEventListener('click', sendMessage);
+        }
+
+        if (chatInput) {
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
     };
 
     const loadHomescreen = () => {
@@ -434,6 +864,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (backBtn) {
                 backBtn.addEventListener('click', loadHomescreen);
             }
+
+            if (appName === 'bank') initBankApp();
+            if (appName === 'cars') initCarsApp();
+            if (appName === 'map') initMapApp();
+            if (appName === 'chat') initChatApp();
         }
     };
 
