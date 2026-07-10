@@ -1,0 +1,23 @@
+{
+  "name": "infinity-rp-landing",
+  "version": "1.0.0",
+  "description": "Infinity RolePlay (SAMP) Landing Page - Majestic RP Analogue",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "samp",
+    "gta",
+    "roleplay",
+    "landing-page",
+    "majestic-clone"
+  ],
+  "author": "Antigravity",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
